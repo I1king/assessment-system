@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админка - Ассессмент дизайнера</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css?v=3">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Пользователи</h2>
+                <button id="addUserBtn" class="add-user-btn">+</button>
+            </div>
+            <ul id="userList" class="user-list"></ul>
+            <div class="sidebar-footer">
+                <a href="data-management.html" class="data-management-btn">Управление данными</a>
+                <button id="allDesignersBtn" class="all-designers-btn">Все дизайнеры</button>
+            </div>
+        </div>
+        <div class="main-content">
+            <div id="sticky-progress-header" class="sticky-header hidden"></div>
+            <div id="allDesignersView" class="hidden">
+                <div class="all-designers-header">
+                    <h1>Все дизайнеры</h1>
+                    <button id="exportXlsxBtn" class="export-btn">Экспорт в XLSX</button>
+                </div>
+                <div id="designersTable" class="designers-table-container"></div>
+            </div>
+            <div id="userDetails" class="hidden">
+                <div class="user-details-header">
+                    <h1 id="user-name-header"></h1>
+                    <div class="user-header-actions">
+                        <button id="copyLinkBtn" class="dashboard-link-btn" onclick="copyUserDashboardLink()">
+                            Страница дизайнера
+                        </button>
+                        <button id="deleteUserBtn" class="delete-user-btn">Удалить</button>
+                    </div>
+                </div>
+                <div id="header-sentinel"></div> 
+                <div class="top-layout-grid">
+                    <div id="grade-progress-widget" class="grade-progress-widget"></div>
+                    <div id="chart-carousel-widget" class="card">
+                        <div class="chart-carousel-header">
+                            <h3 id="chart-title"></h3>
+                            <div class="nav-buttons">
+                                <button id="chart-prev-btn">&larr;</button>
+                                <button id="chart-next-btn">&rarr;</button>
+                            </div>
+                        </div>
+                        <div class="chart-container"><canvas id="spiderChart"></canvas></div>
+                    </div>
+                </div>
+                <div id="skills-table-widget" class="card skills-table-widget"></div>
+                <div id="idp-tasks-widget" class="card idp-tasks-widget"></div>
+            </div>
+            <div id="noUserSelected">
+                <div class="card">
+                    <h2>Выберите пользователя</h2>
+                    <p>Пожалуйста, выберите пользователя из списка слева для просмотра его данных и оценок.</p>
+                </div>
+            </div>
+            <div id="sticky-save-bar" class="sticky-save-bar">
+                <p>Вы внесли изменения. Не забудьте сохранить.</p>
+                <button id="saveSkillsBtn">Сохранить оценки</button>
+            </div>
+            
+            
+            <div id="notification-container"></div>
+        </div>
+    </div>
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+        <div id="modal-content" class="modal-content">
+            <button id="modal-close-btn" class="modal-close-btn">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="admin-script.js?v=16"></script>
+</body>
+</html>

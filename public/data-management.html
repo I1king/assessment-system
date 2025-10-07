@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление данными - Система оценки навыков</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .data-management-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        
+        .page-subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+        
+        .data-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .data-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+        }
+        
+        .card-description {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            height: 44px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+        }
+        
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 15px;
+        }
+        
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background: #f8fafc;
+        }
+        
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .upload-text {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+        
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .status-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #6b7280;
+            text-decoration: none;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        
+        .back-link:hover {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="data-management-container">
+        <a href="admin.html" class="back-link">
+            ← Вернуться в админку
+        </a>
+        
+        <div class="page-header">
+            <h1 class="page-title">Управление данными</h1>
+            <p class="page-subtitle">Обновление вопросов, грейдов и шаблонов ИПР с автоматическим импортом в базу данных</p>
+        </div>
+        
+        <div class="data-cards">
+            <!-- Вопросы -->
+            <div class="data-card">
+                <div class="card-header">
+                    <div class="card-icon">❓</div>
+                    <h3 class="card-title">Вопросы</h3>
+                </div>
+                <p class="card-description">
+                    Управление вопросами для оценки навыков. После загрузки файла данные автоматически импортируются в базу данных.
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="downloadFile('questions')">
+                        Скачать
+                    </button>
+                    <button class="btn btn-success" onclick="selectFile('questions')" id="questions-upload-btn">
+                        Заменить
+                    </button>
+                </div>
+                <input type="file" id="questions-file" class="file-input" accept=".xlsx" onchange="uploadFile('questions', this)">
+            </div>
+            
+            <!-- Грейды -->
+            <div class="data-card">
+                <div class="card-header">
+                    <div class="card-icon">🏆</div>
+                    <h3 class="card-title">Грейды</h3>
+                </div>
+                <p class="card-description">
+                    Управление грейдами и их требованиями. После загрузки файла данные автоматически импортируются в базу данных.
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="downloadFile('grades')">
+                        Скачать
+                    </button>
+                    <button class="btn btn-success" onclick="selectFile('grades')" id="grades-upload-btn">
+                        Заменить
+                    </button>
+                </div>
+                <input type="file" id="grades-file" class="file-input" accept=".xlsx" onchange="uploadFile('grades', this)">
+            </div>
+            
+            <!-- ИПР шаблоны -->
+            <div class="data-card">
+                <div class="card-header">
+                    <div class="card-icon">📋</div>
+                    <h3 class="card-title">ИПР шаблоны</h3>
+                </div>
+                <p class="card-description">
+                    Управление шаблонами задач для индивидуальных планов развития. После загрузки файла данные автоматически импортируются в базу данных.
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="downloadFile('idp')">
+                        Скачать
+                    </button>
+                    <button class="btn btn-success" onclick="selectFile('idp')" id="idp-upload-btn">
+                        Заменить
+                    </button>
+                </div>
+                <input type="file" id="idp-file" class="file-input" accept=".xlsx" onchange="uploadFile('idp', this)">
+            </div>
+            
+            <!-- Очистка данных -->
+            <div class="data-card">
+                <div class="card-header">
+                    <div class="card-icon">🗑️</div>
+                    <h3 class="card-title">Очистка данных</h3>
+                </div>
+                <p class="card-description">
+                    <strong>ОСТОРОЖНО!</strong> Эта операция очистит все данные пользователей (оценки, ИПР, комментарии), но самих пользователей оставит. Данные нельзя будет восстановить.
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-warning" onclick="clearAllUserData()" id="clear-data-btn">
+                        Очистить все данные пользователей
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Перезагрузка сервера -->
+            <div class="data-card">
+                <div class="card-header">
+                    <div class="card-icon">🔄</div>
+                    <h3 class="card-title">Перезагрузка сервера</h3>
+                </div>
+                <p class="card-description">
+                    Перезапуск сервера для применения изменений в данных. Используйте после загрузки новых файлов для обновления кэша.
+                </p>
+                <div class="card-actions">
+                    <button class="btn btn-warning" onclick="restartServer()" id="restart-server-btn">
+                        Перезагрузить сервер
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+        
+        
+        <div id="status-message"></div>
+    </div>
+
+    <script>
+        // Функция скачивания файла
+        async function downloadFile(type) {
+            try {
+                showStatus('Загрузка файла...', 'info');
+                
+                const response = await fetch(`/api/admin/download/${type}`);
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки файла');
+                }
+                
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = getFileName(type);
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                showStatus('Файл успешно скачан!', 'success');
+            } catch (error) {
+                console.error('Ошибка скачивания:', error);
+                showStatus('Ошибка при скачивании файла', 'error');
+            }
+        }
+        
+        // Функция выбора файла
+        function selectFile(type) {
+            const input = document.getElementById(`${type}-file`);
+            input.click();
+        }
+        
+        // Функция загрузки файла
+        async function uploadFile(type, input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            try {
+                showStatus('Загрузка файла...', 'info');
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('type', type);
+                
+                const response = await fetch('/api/admin/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('Файл загружен. Начинаем импорт в базу данных...', 'info');
+                    
+                    // Сразу запускаем импорт в базу данных
+                    await importToDatabase(type);
+                } else {
+                    showStatus(result.error || 'Ошибка при загрузке файла', 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки:', error);
+                showStatus('Ошибка при загрузке файла', 'error');
+            }
+            
+            // Очищаем input
+            input.value = '';
+        }
+        
+        // Функция импорта конкретного типа данных в базу
+        async function importToDatabase(type) {
+            const uploadBtn = document.getElementById(`${type}-upload-btn`);
+            const originalText = uploadBtn.textContent;
+            
+            try {
+                // Блокируем кнопку
+                uploadBtn.disabled = true;
+                uploadBtn.textContent = 'Импорт...';
+                uploadBtn.style.opacity = '0.6';
+                
+                const typeNames = {
+                    'questions': 'вопросов',
+                    'grades': 'грейдов', 
+                    'idp': 'ИПР шаблонов'
+                };
+                
+                showStatus(`Импорт ${typeNames[type]} в базу данных...`, 'info');
+                
+                const response = await fetch('/api/admin/import-to-db', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ type: type })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus(`✅ ${typeNames[type]} успешно импортированы в базу данных!`, 'success');
+                } else {
+                    showStatus(`❌ Ошибка импорта ${typeNames[type]}: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка импорта:', error);
+                const typeNames = {
+                    'questions': 'вопросов',
+                    'grades': 'грейдов', 
+                    'idp': 'ИПР шаблонов'
+                };
+                showStatus(`❌ Ошибка импорта ${typeNames[type]}`, 'error');
+            } finally {
+                // Разблокируем кнопку
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = originalText;
+                uploadBtn.style.opacity = '1';
+            }
+        }
+        
+        // Функция получения имени файла
+        function getFileName(type) {
+            const names = {
+                'questions': 'questions.xlsx',
+                'grades': 'grades.xlsx',
+                'idp': 'idp.xlsx'
+            };
+            return names[type] || 'file.xlsx';
+        }
+        
+        
+        // Функция показа статуса
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.innerHTML = message;
+            statusDiv.className = `status-message status-${type}`;
+            statusDiv.style.display = 'block';
+            
+            // Скрываем через 5 секунд
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Функция очистки всех данных пользователей
+        async function clearAllUserData() {
+            const clearBtn = document.getElementById('clear-data-btn');
+            const originalText = clearBtn.textContent;
+            
+            // Подтверждение действия
+            const confirmed = confirm(
+                'ВНИМАНИЕ! Эта операция очистит:\n\n' +
+                '• Все оценки навыков\n' +
+                '• Все ИПР задачи\n' +
+                '• Все комментарии\n' +
+                '• Все персональные ИПР\n' +
+                '• Все ответы пользователей\n\n' +
+                'ПОЛЬЗОВАТЕЛИ ОСТАНУТСЯ!\n' +
+                'Данные нельзя будет восстановить!\n\n' +
+                'Вы уверены, что хотите продолжить?'
+            );
+            
+            if (!confirmed) {
+                return;
+            }
+            
+            // Двойное подтверждение
+            const doubleConfirmed = confirm(
+                'Последний шанс!\n\n' +
+                'Вы действительно хотите очистить ВСЕ данные пользователей?\n\n' +
+                'Введите "ДА" в следующем окне для подтверждения.'
+            );
+            
+            if (!doubleConfirmed) {
+                return;
+            }
+            
+            const finalConfirm = prompt(
+                'Для подтверждения введите "ДА" (заглавными буквами):'
+            );
+            
+            if (finalConfirm !== 'ДА') {
+                showStatus('Операция отменена', 'info');
+                return;
+            }
+            
+            try {
+                // Блокируем кнопку
+                clearBtn.disabled = true;
+                clearBtn.textContent = 'Очистка...';
+                clearBtn.style.opacity = '0.6';
+                
+                showStatus('Очистка всех данных пользователей...', 'info');
+                
+                const response = await fetch('/api/admin/clear-all-user-data', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showStatus(`✅ ${result.message}`, 'success');
+                } else {
+                    showStatus(`❌ Ошибка: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка очистки данных:', error);
+                showStatus('❌ Ошибка при очистке данных', 'error');
+            } finally {
+                // Разблокируем кнопку
+                clearBtn.disabled = false;
+                clearBtn.textContent = originalText;
+                clearBtn.style.opacity = '1';
+            }
+        }
+        
+        // Функция перезагрузки сервера
+        async function restartServer() {
+            const restartBtn = document.getElementById('restart-server-btn');
+            const originalText = restartBtn.textContent;
+            
+            // Подтверждение действия
+            const confirmed = confirm(
+                'ВНИМАНИЕ! Эта операция перезапустит сервер.\n\n' +
+                '• Все активные сессии будут завершены\n' +
+                '• Пользователи будут отключены от системы\n' +
+                '• Сервер автоматически перезапустится через несколько секунд\n\n' +
+                'Вы уверены, что хотите продолжить?'
+            );
+            
+            if (!confirmed) {
+                return;
+            }
+            
+            try {
+                // Блокируем кнопку
+                restartBtn.disabled = true;
+                restartBtn.textContent = 'Перезагрузка...';
+                restartBtn.style.opacity = '0.6';
+                
+                showStatus('Перезагрузка сервера...', 'info');
+                
+                const response = await fetch('/api/admin/restart-server', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showStatus(`✅ ${result.message}`, 'success');
+                    
+                    // Показываем сообщение о перезагрузке
+                    setTimeout(() => {
+                        showStatus('🔄 Сервер перезагружается... Обновите страницу через несколько секунд.', 'info');
+                    }, 1000);
+                    
+                } else {
+                    showStatus(`❌ Ошибка: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка перезагрузки сервера:', error);
+                showStatus('❌ Ошибка при перезагрузке сервера', 'error');
+            } finally {
+                // Разблокируем кнопку через некоторое время
+                setTimeout(() => {
+                    restartBtn.disabled = false;
+                    restartBtn.textContent = originalText;
+                    restartBtn.style.opacity = '1';
+                }, 5000);
+            }
+        }
+        
+        
+        // Проверяем авторизацию при загрузке
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/api/admin/check-auth');
+                if (!response.ok) {
+                    window.location.href = '/admin-login.html';
+                    return;
+                }
+            } catch (error) {
+                console.error('Ошибка проверки авторизации:', error);
+                window.location.href = '/admin-login.html';
+            }
+        });
+    </script>
+</body>
+</html>
+

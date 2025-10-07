@@ -1,0 +1,606 @@
+/* ===== ОСНОВНЫЕ СТИЛИ ===== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f0f2f5;
+    color: #1c1e21;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ===== КОНТЕЙНЕРЫ ===== */
+.header-wrapper {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.main-container {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ===== ЗАГОЛОВОК ПОЛЬЗОВАТЕЛЯ ===== */
+.user-header {
+    font-size: 1.5rem;
+    color: #1f2937;
+    margin: 0;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 54px;
+    margin-top: 60px;
+}
+
+/* ===== ПРОГРЕСС БАР ===== */
+#progress-bar {
+    width: 100%;
+    height: 8px;
+    background-color: #ffffff;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+#progress-bar-fill {
+    width: 0%;
+    height: 100%;
+    background-color: #1877f2;
+    transition: width 0.3s ease-in-out;
+}
+
+/* ===== КОНТЕЙНЕР КАРТОЧЕК ===== */
+.cards-container {
+    position: relative;
+    width: 1200px;
+    margin: 20px auto;
+}
+
+@media (max-width: 1200px) {
+    .cards-container {
+        width: calc(100vw - 80px);
+        margin: 20px 40px;
+    }
+}
+
+/* ===== КАРТОЧКА ВОПРОСА ===== */
+.question-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 100px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    position: relative;
+    width: 1200px;
+    height: 450px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.3s ease-in-out;
+    transform-origin: center;
+    border: 1px solid #e2e8f0;
+}
+
+@media (max-width: 1200px) {
+    .question-card {
+        width: calc(100vw - 80px);
+    }
+}
+
+/* Убрали карточки стопки */
+
+
+/* ===== АНИМАЦИИ ПЕРЕЛИСТЫВАНИЯ ===== */
+.question-card.slide-left {
+    animation: slideLeftOut 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.question-card.slide-right {
+    animation: slideRightOut 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.question-card.slide-in {
+    animation: slideIn 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+
+
+@keyframes slideLeftOut {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-100px);
+        opacity: 0;
+    }
+}
+
+@keyframes slideRightOut {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(100px);
+        opacity: 0;
+    }
+}
+
+@keyframes slideIn {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.5;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ===== СЧЕТЧИК И ЗАГОЛОВОК НАВЫКА ===== */
+#skill-counter {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1c1e21;
+    margin: 0 auto 10px auto;
+    text-align: center;
+    background-color: #F1F1F1;
+    padding: 6px 12px;
+    border-radius: 12px;
+    display: inline-block;
+    width: auto;
+}
+
+#skill-title {
+    font-size: 1rem;
+    color: #606770;
+    margin-bottom: 30px;
+    text-align: center;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ===== ТЕКСТ ВОПРОСА ===== */
+#question-text {
+    font-size: 2rem;
+    line-height: 1.6;
+    color: #1c1e21;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* Специальный стиль для финальных вопросов - текст по центру между тегом и полем */
+.final-question-card #question-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    flex-grow: 0;
+    padding: 0;
+    margin: 0;
+    width: 80%;
+    z-index: 1;
+    /* Сдвигаем текст выше, чтобы он был по центру между тегом и полем */
+    margin-top: -60px;
+}
+
+/* ===== КНОПКИ НАВИГАЦИИ ===== */
+.nav-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 90px;
+    height: 60px;
+    align-items: center;
+    width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (max-width: 1200px) {
+    .nav-buttons {
+        width: calc(100vw - 80px);
+        margin: 90px 40px 0 40px;
+    }
+}
+
+.nav-buttons button {
+    padding: 18px 60px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    transition: all 0.2s ease;
+    min-width: 170px;
+}
+
+/* Убрали общие ховеры - используем индивидуальные для каждой кнопки */
+
+#btn-no {
+    background-color: #595959;
+    color: #ffffff;
+}
+
+#btn-no:hover {
+    background-color: #4a4a4a;
+}
+
+#btn-yes {
+    background-color: #1877f2;
+    color: white;
+    border-color: #1877f2;
+}
+
+#btn-yes:hover {
+    background-color: #166fe5;
+}
+
+/* ===== ХОВЕРЫ ДЛЯ КНОПОК ФИНАЛЬНЫХ ВОПРОСОВ ===== */
+.question-card button:hover {
+    background-color: #166fe5;
+}
+
+/* ===== ЭКРАН ЗАГРУЗКИ ===== */
+#loading-screen {
+    text-align: center;
+    padding: 40px;
+}
+
+#loading-screen .question-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+}
+
+#loading-screen h1 {
+    font-size: 2rem;
+    color: #1c1e21;
+    margin-bottom: 20px;
+}
+
+#loading-screen p {
+    font-size: 1.1rem;
+    color: #606770;
+}
+
+/* ===== ЭКРАН ПРОВЕРКИ ===== */
+#review-and-feedback-screen {
+    padding-bottom: 80px;
+}
+
+#review-and-feedback-screen .question-card {
+    background: transparent;
+    border-radius: 0;
+    padding: 0 0 40px 0;
+    box-shadow: none;
+    border: none;
+    height: auto;
+    justify-content: flex-start;
+}
+
+#review-screen {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 40px 40px 60px 40px;
+    box-shadow: 0 4px 100px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e2e8f0;
+}
+
+.skill-group {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px 30px 15px 30px;
+    margin-bottom: 30px;
+    border: 1px solid #e9ecef;
+    overflow: hidden;
+}
+
+.skill-group:last-child {
+    margin-bottom: 0;
+}
+
+.skill-group .skill-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 0 0 10px 0;
+    color: #1c1e21;
+    margin: 0;
+    background: transparent;
+    border-bottom: 1px solid #e9ecef;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+.question {
+    padding: 15px 0;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    transition: all 0.2s ease;
+    background: transparent;
+}
+
+.question:hover {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.question:last-child {
+    border-bottom: none;
+}
+
+.question p {
+    margin: 0;
+    flex-grow: 1;
+    font-size: 1.1rem;
+    color: #1c1e21;
+    line-height: 1.6;
+    font-weight: 500;
+}
+
+.answers {
+    display: flex;
+    gap: 15px;
+}
+
+.answer-btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid #e2e8f0;
+    background-color: white;
+    color: #606770;
+    transition: all 0.2s ease;
+    min-width: 60px;
+    text-align: center;
+}
+
+/* Стили для невыбранных кнопок */
+.answer-btn[data-value="yes"]:not(.selected) {
+    background-color: #f8f9fa;
+    color: #606770;
+    border-color: #e2e8f0;
+}
+
+.answer-btn[data-value="no"]:not(.selected) {
+    background-color: #f8f9fa;
+    color: #606770;
+    border-color: #e2e8f0;
+}
+
+/* Стили для выбранных кнопок */
+.answer-btn[data-value="yes"].selected {
+    background-color: #1877f2;
+    color: white;
+    border-color: #1877f2;
+}
+
+.answer-btn[data-value="no"].selected {
+    background-color: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+/* Hover эффекты */
+.answer-btn[data-value="yes"]:hover:not(.selected) {
+    background-color: #e3f2fd;
+    border-color: #1877f2;
+}
+
+.answer-btn[data-value="no"]:hover:not(.selected) {
+    background-color: #ffebee;
+    border-color: #dc3545;
+}
+
+.answer-btn[data-value="yes"].selected:hover {
+    background-color: #166fe5;
+}
+
+.answer-btn[data-value="no"].selected:hover {
+    background-color: #c82333;
+}
+
+/* ===== ОБРАТНАЯ СВЯЗЬ ===== */
+#feedback-screen {
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 2px solid #e2e8f0;
+}
+
+.feedback-item {
+    margin-bottom: 30px;
+}
+
+.feedback-item label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #1c1e21;
+    font-size: 1rem;
+}
+
+textarea {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+    background: #ffffff;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #1877f2;
+}
+
+.submit-btn {
+    display: block;
+    width: auto;
+    max-width: 600px;
+    margin: 30px auto 60px auto;
+    padding: 18px 60px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: white;
+    background-color: #1877f2;
+    border: 1px solid #1877f2;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    min-width: 170px;
+}
+
+.submit-btn:hover {
+    background-color: #166fe5;
+}
+
+/* Специфичный отступ для кнопки в review screen */
+#review-and-feedback-screen .submit-btn {
+    margin-bottom: 80px;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ===== ЭКРАН УСПЕХА ===== */
+#success-screen {
+    text-align: center;
+    padding: 40px;
+}
+
+#success-screen .question-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+}
+
+#success-screen h1 {
+    font-size: 2.5rem;
+    color: #1c1e21;
+    margin-bottom: 20px;
+}
+
+.next-steps {
+    margin-top: 30px;
+    padding: 25px;
+    background-color: #f8fafc;
+    border-radius: 8px;
+    text-align: left;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.next-steps h2 {
+    color: #1c1e21;
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    margin-top: 0;
+    font-weight: 600;
+}
+
+.next-steps p {
+    color: #606770;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    font-size: 1rem;
+}
+
+/* ===== УТИЛИТЫ ===== */
+.hidden {
+    display: none !important;
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 768px) {
+    .main-container {
+        padding: 15px;
+    }
+    
+    .question-card {
+        padding: 25px;
+        margin: 10px;
+    }
+    
+    .user-header {
+        font-size: 1.3rem;
+    }
+    
+    #skill-title {
+        font-size: 0.8rem;
+    }
+    
+    #question-text {
+        font-size: 1rem;
+        padding: 15px;
+    }
+    
+    .nav-buttons {
+        gap: 15px;
+        flex-direction: column;
+        height: auto;
+    }
+    
+    .nav-buttons button {
+        width: 100%;
+        max-width: 200px;
+    }
+    
+    .question {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .answers {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .question-card {
+        padding: 20px;
+        margin: 10px;
+    }
+    
+    #question-text {
+        font-size: 0.95rem;
+    }
+    
+    .nav-buttons button {
+        padding: 10px 25px;
+        font-size: 1rem;
+    }
+}

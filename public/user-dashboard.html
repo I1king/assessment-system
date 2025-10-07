@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой ИПР - Панель пользователя</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .user-dashboard {
+            min-height: 100vh;
+            background: var(--color-bg);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .dashboard-header {
+            background: var(--color-card);
+            border-bottom: 1px solid var(--color-border);
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info h1 {
+            margin: 0;
+            color: var(--color-text-primary);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .user-info p {
+            margin: 5px 0 0 0;
+            color: var(--color-text-secondary);
+            font-size: 1rem;
+        }
+        
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .top-layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+            min-width: 0;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .grade-progress-widget {
+            background-color: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            padding: 25px 30px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            word-wrap: break-word;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .chart-carousel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .nav-buttons button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--color-border);
+            background: var(--color-bg);
+            color: var(--color-text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .nav-buttons button:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+        
+        
+        .progress-questions p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: var(--color-text-primary);
+        }
+        
+        /* Стили прогресс-бара из админки */
+        .grade-track { 
+            font-size: 1.2em; 
+            font-weight: 600; 
+            display: flex; 
+            align-items: center; 
+            min-width: 0; 
+        }
+        
+        .grade-track .grade-names { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            min-width: 0; 
+            flex-shrink: 1; 
+        }
+        
+        .grade-track .progress-percent { 
+            margin-left: auto; 
+            color: var(--color-text-secondary); 
+            flex-shrink: 0; 
+            white-space: nowrap; 
+        }
+        
+        .progress-bar-container { 
+            width: 100%; 
+            background-color: #F3F4F6; 
+            border-radius: 8px; 
+            overflow: hidden; 
+            margin: 10px 0; 
+            min-width: 0; 
+        }
+        
+        .progress-bar-fill { 
+            height: 10px; 
+            background-color: #10B981; 
+            border-radius: 8px; 
+            width: 0%; 
+            transition: width 0.5s ease-in-out; 
+        }
+        
+        .progress-text { 
+            color: var(--color-text-secondary); 
+            font-size: 0.9em; 
+            word-wrap: break-word; 
+            overflow-wrap: break-word; 
+        }
+        
+        .feedback-section { 
+            margin-top: 25px; 
+        }
+        
+        .feedback-section h4 { 
+            margin: 0 0 8px 0; 
+            font-size: 1em; 
+        }
+        
+        .feedback-section p { 
+            margin: 0; 
+            color: var(--color-text-secondary); 
+            line-height: 1.6; 
+            font-style: italic; 
+        }
+        
+        /* Стили для ИПР */
+        .task-status-controls {
+            display: flex;
+            align-items: center;
+        }
+        
+        .task-status-tag {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .task-status-tag.status-in_progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .task-status-tag.status-pending {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .task-status-tag.status-not-completed {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .task-status-tag.status-completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .task-comment-section {
+            margin: 0;
+            padding: 0;
+        }
+        
+        .comment-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--color-text-primary);
+        }
+        
+        .task-comment-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            margin: 0;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            background: var(--color-bg);
+            color: var(--color-text-primary);
+            box-sizing: border-box;
+        }
+        
+        .task-comment-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .task-comment-input.disabled {
+            background-color: #f9fafb;
+            color: #9ca3af;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .task-actions {
+            display: flex !important;
+            gap: 12px !important;
+            margin-top: 16px !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+        }
+        
+        .btn-primary {
+            background-color: #10b981 !important;
+            color: white !important;
+            border: none !important;
+            padding: 10px 20px !important;
+            border-radius: 8px !important;
+            font-weight: 500 !important;
+            cursor: pointer !important;
+            transition: background-color 0.2s !important;
+            font-size: 14px !important;
+            display: inline-block !important;
+        }
+        
+        .btn-primary:hover {
+            background-color: #059669 !important;
+        }
+        
+        .btn-secondary {
+            background-color: white !important;
+            color: #374151 !important;
+            border: 1px solid #d1d5db !important;
+            padding: 10px 20px !important;
+            border-radius: 8px !important;
+            font-weight: 500 !important;
+            cursor: pointer !important;
+            transition: all 0.2s !important;
+            font-size: 14px !important;
+            display: inline-block !important;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #f9fafb !important;
+            border-color: #9ca3af !important;
+        }
+        
+        /* Дополнительные стили для обеспечения видимости кнопок */
+        .task-item .btn-primary,
+        .task-item .btn-secondary {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+            text-decoration: none !important;
+            outline: none !important;
+        }
+        
+        .task-item .btn-primary:focus,
+        .task-item .btn-secondary:focus {
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1) !important;
+        }
+        
+        .task-item .btn-secondary:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        }
+        
+        .save-comment-btn {
+            margin-top: 8px;
+            padding: 8px 16px;
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: block !important;
+            width: fit-content;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        .save-comment-btn:hover {
+            background: var(--color-accent-hover);
+        }
+        
+        .save-comment-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* Принудительное отображение кнопки сохранения */
+        .task-comment-section .save-comment-btn {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            position: static !important;
+            margin-top: 12px !important;
+            margin-bottom: 8px !important;
+            background: var(--color-accent) !important;
+            color: white !important;
+            border: none !important;
+        }
+        
+        .chart-container { 
+            position: relative; 
+            min-height: 350px; 
+        }
+
+        /* Принудительный перенос строк для лейблов диаграммы */
+        .chart-container canvas {
+            font-family: 'Inter', sans-serif !important;
+        }
+
+        /* Стили для HTML-лейблов диаграммы */
+        .chart-labels {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .chart-label {
+            position: absolute;
+            font-size: 10px;
+            font-weight: 500;
+            color: #374151;
+            text-align: center;
+            line-height: 1.2;
+            max-width: 80px;
+            word-wrap: break-word;
+        }
+        
+        .skills-card {
+            background: var(--color-card);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--color-border);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .skills-list {
+            margin-top: 20px;
+        }
+        
+        
+        .skills-table-container {
+            margin-top: 20px;
+        }
+        
+        .skills-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .skills-table th {
+            background-color: #F9FAFB;
+            padding: 15px 25px;
+            text-align: left;
+            font-weight: 600;
+            color: #6B7280;
+            border-bottom: 1px solid #E5E7EB;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .skills-table td {
+            padding: 15px 25px;
+            border-bottom: 1px solid #E5E7EB;
+            vertical-align: middle;
+        }
+        
+        .skills-table tr:hover {
+            background-color: #F8F9FA;
+        }
+        
+        .group-header {
+            background-color: #F3F4F6 !important;
+            color: #374151 !important;
+            font-weight: 600 !important;
+            text-align: left !important;
+            font-size: 0.9em !important;
+            padding: 10px 25px !important;
+            border-bottom: 1px solid #E5E7EB !important;
+        }
+        
+        .category-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+        
+        .tag-hard {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+        }
+        
+        .tag-soft, .tag-soft-and-leadership {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+        
+        .tag-leadership {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+        
+        .tag-другое {
+            background-color: #FEE2E2;
+            color: #991B1B;
+        }
+        
+        .idp-card {
+            background: var(--color-card);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--color-border);
+        }
+        
+        .idp-tasks-list {
+            max-height: none;
+            overflow: visible;
+        }
+        
+        .task-item {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 25px;
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            color: var(--color-text-primary);
+            font-size: 1.1rem;
+        }
+        
+        .task-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-not-completed {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .status-in-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .task-skill {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 10px 0;
+        }
+        
+        .task-description {
+            color: var(--color-text-primary);
+            line-height: 1.7;
+            margin: 15px 0;
+            white-space: pre-line;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            font-size: 15px;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-secondary {
+            background: var(--color-text-secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--color-text-primary);
+        }
+        
+        .comments-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--color-border);
+        }
+        
+        .comment {
+            background: var(--color-bg);
+            padding: 12px;
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        
+        .comment-author {
+            font-weight: 500;
+            color: var(--color-text-primary);
+        }
+        
+        .comment-date {
+            color: var(--color-text-secondary);
+            font-size: 0.8rem;
+        }
+        
+        .comment-text {
+            color: var(--color-text-primary);
+            line-height: 1.4;
+        }
+        
+        .no-tasks {
+            text-align: center;
+            color: var(--color-text-secondary);
+            font-style: italic;
+            padding: 40px 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--color-text-secondary);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: var(--color-card);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--color-border);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            color: var(--color-text-primary);
+        }
+        
+        .close {
+            color: var(--color-text-secondary);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: var(--color-text-primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            background: var(--color-bg);
+            color: var(--color-text-primary);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        @media (max-width: 1100px) {
+            .top-layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .task-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="user-dashboard">
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="user-info">
+                    <h1 id="userName">Загрузка...</h1>
+                    <p>Ваш индивидуальный план развития</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-container">
+            <div class="top-layout-grid">
+                <div id="grade-progress-widget" class="grade-progress-widget">
+                    <div class="loading">Загрузка прогресса...</div>
+                </div>
+                <div id="chart-carousel-widget" class="card">
+                    <div class="chart-carousel-header">
+                        <h3 id="chart-title">Загрузка...</h3>
+                        <div class="nav-buttons">
+                            <button id="chart-prev-btn">&larr;</button>
+                            <button id="chart-next-btn">&rarr;</button>
+                        </div>
+                    </div>
+                    <div class="chart-container"><canvas id="spiderChart"></canvas></div>
+                </div>
+            </div>
+            
+                        <div class="dashboard-grid">
+                            <div class="idp-card full-width">
+                                <h3>Мой ИПР</h3>
+                                <div class="idp-tasks-list" id="idpList">
+                                    <div class="loading">Загрузка ИПР...</div>
+                                </div>
+                            </div>
+                            
+                            <div class="skills-card full-width">
+                                <h3>Мои навыки</h3>
+                                <div class="skills-table-container" id="skillsList">
+                                    <div class="loading">Загрузка навыков...</div>
+                                </div>
+                            </div>
+                        </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserId = null;
+        let currentUserData = null;
+        let spiderChartInstance = null;
+        let chartCategories = [];
+        let currentChartIndex = 0;
+        let chartData = null; // Сохраняем данные для диаграммы
+
+        // Получаем ID пользователя из URL
+        function getUserParamsFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('userId');
+            const userUuid = urlParams.get('userUuid');
+            return { userId, userUuid };
+        }
+
+        // Загружаем данные пользователя
+        async function loadUserData() {
+            console.log('=== loadUserData вызвана ===');
+            const { userId, userUuid } = getUserParamsFromUrl();
+            
+            if (userUuid) {
+                console.log('userUuid:', userUuid);
+                currentUserId = userUuid; // Сохраняем UUID для отображения
+                
+                try {
+                    console.log('Делаем запрос к:', `/api/user-dashboard-uuid/${userUuid}`);
+                    const response = await fetch(`/api/user-dashboard-uuid/${userUuid}`);
+                    if (!response.ok) {
+                        throw new Error('Пользователь не найден');
+                    }
+                    
+                    currentUserData = await response.json();
+                    displayUserData();
+                } catch (error) {
+                    console.error('Ошибка загрузки данных:', error);
+                    document.getElementById('userName').textContent = 'Ошибка загрузки данных';
+                }
+            } else if (userId) {
+                console.log('userId:', userId);
+                currentUserId = userId;
+                
+                try {
+                    console.log('Делаем запрос к:', `/api/user-dashboard/${userId}`);
+                    const response = await fetch(`/api/user-dashboard/${userId}`);
+                    if (!response.ok) {
+                        throw new Error('Пользователь не найден');
+                    }
+                    
+                    currentUserData = await response.json();
+                    displayUserData();
+                } catch (error) {
+                    console.error('Ошибка загрузки данных:', error);
+                    document.getElementById('userName').textContent = 'Ошибка загрузки данных';
+                }
+            } else {
+                document.getElementById('userName').textContent = 'Ошибка: параметры пользователя не найдены';
+                return;
+            }
+        }
+
+        // Отображаем данные пользователя
+        function displayUserData() {
+            if (!currentUserData) return;
+
+            // Заголовок
+            document.getElementById('userName').textContent = currentUserData.user.name;
+
+            // Прогресс грейда
+            displayGradeProgress();
+            
+            // Диаграмма
+            renderChart(currentUserData);
+            
+            // Навыки
+            displaySkills(currentUserData);
+            
+            // ИПР
+            displayIdps(currentUserData.idpTasks);
+        }
+
+        // Отображаем прогресс грейда (используем данные из API)
+        function displayGradeProgress() {
+            const progressWidget = document.getElementById('grade-progress-widget');
+            const user = currentUserData.user;
+            const skills = currentUserData.skillScores;
+            
+            // Используем данные из API вместо вычислений
+            const currentGrade = currentUserData.currentGrade || user.last_grade || 'Не определён';
+            const nextGrade = currentUserData.nextGrade;
+            const growthAreas = currentUserData.growthAreas || [];
+            const skillsToImproveCount = growthAreas.length;
+            const skillWord = getNounPluralForm(skillsToImproveCount, 'навык', 'навыка', 'навыков');
+            
+            // Вычисляем прогресс на основе навыков
+            const totalSkills = Object.keys(skills).length;
+            const completedSkills = Object.values(skills).filter(grade => grade >= 3).length;
+            const progress = totalSkills > 0 ? Math.round((completedSkills / totalSkills) * 100) : 0;
+            
+            let progressHTML = '';
+            if (nextGrade && skillsToImproveCount > 0) {
+                progressHTML = `<div class="grade-track"><div class="grade-names">${currentGrade} <span>&rarr;</span> ${nextGrade}</div> <span class="progress-percent">${progress}%</span></div><div class="progress-bar-container"><div class="progress-bar-fill" style="width: ${progress}%"></div></div><div class="progress-text">Нужно улучшить ${skillsToImproveCount} ${skillWord}</div>`;
+            } else {
+                progressHTML = `<div class="grade-track">${currentGrade}</div>`;
+            }
+            const feedbackHTML = `<div class="feedback-section"><h4>Что мешает?</h4><p>${user.hindrance_text || '<em>...</em>'}</p></div><div class="feedback-section"><h4>Как бы хотел?</h4><p>${user.growth_plan_text || '<em>...</em>'}</p></div>`;
+            progressWidget.innerHTML = `<div class="sticky-content">${progressHTML}</div><div class="collapsible-content">${feedbackHTML}</div>`;
+        }
+
+        // Функция для склонения существительных (из админки)
+        function getNounPluralForm(count, one, few, many) {
+            if (count % 10 === 1 && count % 100 !== 11) return one;
+            if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) return few;
+            return many;
+        }
+
+        // Рендерим диаграмму как в админке
+        function renderChart(data) {
+            chartData = data.detailedCategoryData; // Сохраняем данные
+            chartCategories = Object.keys(data.detailedCategoryData).sort((a, b) => ['Hard', 'Soft & Leadership'].indexOf(a) - ['Hard', 'Soft & Leadership'].indexOf(b));
+            currentChartIndex = 0;
+            updateChart();
+        }
+
+        function updateChart() {
+            const chartWidget = document.getElementById('chart-carousel-widget');
+            if (!chartCategories || chartCategories.length === 0) {
+                chartWidget.style.display = 'none';
+                return;
+            }
+            chartWidget.style.display = 'block';
+            const categoryName = chartCategories[currentChartIndex];
+            document.getElementById('chart-title').textContent = categoryName;
+            
+            if (chartData && chartData[categoryName]) {
+                renderChartForCategory(chartData[categoryName]);
+            } else {
+                console.error('❌ Нет данных для категории:', categoryName);
+                renderChartForCategory({});
+            }
+        }
+
+        function prevChart() {
+            currentChartIndex = (currentChartIndex > 0) ? currentChartIndex - 1 : chartCategories.length - 1;
+            updateChart();
+        }
+
+        function nextChart() {
+            currentChartIndex = (currentChartIndex + 1) % chartCategories.length;
+            updateChart();
+        }
+
+        function renderChartForCategory(categoryData) {
+            const ctx = document.getElementById('spiderChart').getContext('2d');
+            if (spiderChartInstance) {
+                spiderChartInstance.destroy();
+            }
+            if (!categoryData || Object.keys(categoryData).length === 0) {
+                ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+                ctx.font = "16px Inter";
+                ctx.fillStyle = "#6B7280";
+                ctx.textAlign = "center";
+                ctx.fillText("Недостаточно данных.", ctx.canvas.width / 2, 50);
+                return;
+            }
+            
+            // Отладочная информация
+            console.log('Создаем диаграмму с данными:', categoryData);
+            console.log('Keys:', Object.keys(categoryData));
+            console.log('Values:', Object.values(categoryData));
+            
+            const labels = Object.keys(categoryData).map(l => formatChartLabels(l));
+            const scores = Object.values(categoryData).map(d => d.count > 0 ? (d.total / d.count) : 0);
+            
+            console.log('Labels для диаграммы:', labels);
+            console.log('Scores для диаграммы:', scores);
+            const gridColor = '#E5E7EB', textColor = '#6B7280';
+            spiderChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: scores,
+                        fill: true,
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderColor: 'rgba(79, 70, 229, 1)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: gridColor },
+                            grid: { color: gridColor },
+                            suggestedMin: 0,
+                            suggestedMax: 4,
+                            pointLabels: { color: textColor, font: { size: 12 } },
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function formatChartLabels(label, maxLength = 20) {
+            const words = label.split(' ');
+            let currentLine = '';
+            const lines = [];
+            for (const word of words) {
+                if ((currentLine + ' ' + word).trim().length > maxLength && currentLine.length > 0) {
+                    lines.push(currentLine.trim());
+                    currentLine = word;
+                } else {
+                    currentLine += ' ' + word;
+                }
+            }
+            lines.push(currentLine.trim());
+            return lines;
+        }
+
+        // Отображаем навыки
+        function displaySkills(data) {
+            const skillsList = document.getElementById('skillsList');
+            
+            if (!data || !data.skillScores || Object.keys(data.skillScores).length === 0) {
+                skillsList.innerHTML = '<div class="no-tasks">Навыки не найдены</div>';
+                return;
+            }
+
+            // Получаем точки роста и остальные навыки
+            console.log('=== ОТЛАДКА НАВЫКОВ ===');
+            console.log('data.growthAreas:', data.growthAreas);
+            console.log('data.currentGrade:', data.currentGrade);
+            console.log('data.nextGrade:', data.nextGrade);
+            
+            const growthSkillNames = data.growthAreas ? data.growthAreas.map(area => area.skill) : [];
+            const otherSkillNames = Object.keys(data.skillScores).filter(skill => 
+                !growthSkillNames.includes(skill) && data.skillScores[skill] > 0
+            );
+            
+            console.log('growthSkillNames:', growthSkillNames);
+            console.log('otherSkillNames:', otherSkillNames);
+
+            const renderTableRows = (skillNames) => {
+                let rowsHTML = '';
+                skillNames.forEach(skillName => {
+                    const grade = Number(data.skillScores[skillName]) || 0;
+                    let categoryText = data.skillToMainCategoryMap ? data.skillToMainCategoryMap[skillName] : 'Другое';
+                    categoryText = String(categoryText).split(' / ')[0];
+                    const categoryClass = sanitizeClassName(categoryText);
+                    
+                    rowsHTML += '<tr>' +
+                        '<td>' + skillName + '</td>' +
+                        '<td><span class="category-tag tag-' + categoryClass + '">' + categoryText + '</span></td>' +
+                        '<td>' + grade + '</td>' +
+                    '</tr>';
+                });
+                return rowsHTML;
+            };
+
+            let tableHTML = '<table class="skills-table">' +
+                '<thead>' +
+                    '<tr>' +
+                        '<th>Навык</th>' +
+                        '<th>Категория</th>' +
+                        '<th>Оценка</th>' +
+                    '</tr>' +
+                '</thead>' +
+                '<tbody>';
+            
+            if (growthSkillNames.length > 0) {
+                tableHTML += '<tr><td colspan="3" class="group-header">Точки роста</td></tr>';
+                tableHTML += renderTableRows(growthSkillNames);
+            }
+            if (otherSkillNames.length > 0) {
+                tableHTML += '<tr><td colspan="3" class="group-header">Остальные навыки</td></tr>';
+                tableHTML += renderTableRows(otherSkillNames);
+            }
+            
+            tableHTML += '</tbody></table>';
+            skillsList.innerHTML = tableHTML;
+        }
+        
+        // Функция для очистки имени класса (как в админке)
+        function sanitizeClassName(name) {
+            return name.toLowerCase()
+                .replace(/[^a-z0-9]/g, '-')
+                .replace(/-+/g, '-')
+                .replace(/^-|-$/g, '');
+        }
+
+        // Отображаем ИПР
+        function displayIdps(idps) {
+            const idpList = document.getElementById('idpList');
+            
+            if (!idps || idps.length === 0) {
+                idpList.innerHTML = '<div class="no-tasks">У вас пока нет задач ИПР. Обратитесь к администратору для создания ИПР.</div>';
+                return;
+            }
+
+            const idpsHTML = idps.map(idp => {
+                const isCompleted = idp.status === 'completed';
+                const hasComment = idp.completion_comment && idp.completion_comment.trim() !== '';
+                
+                // Определяем статус и класс на основе состояния задачи и комментария
+                let statusClass, statusText;
+                if (isCompleted) {
+                    statusClass = 'status-completed';
+                    statusText = 'Завершено';
+                } else if (hasComment) {
+                    statusClass = 'status-in_progress';
+                    statusText = 'В работе';
+                } else {
+                    statusClass = 'status-not-completed';
+                    statusText = 'Не завершена';
+                }
+                
+                return `
+                    <div class="task-item" data-task-id="${idp.id}">
+                        <div class="task-header">
+                            <span class="task-title">${idp.task_title || 'ИПР задача'}</span>
+                            <span class="task-status-tag ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="task-skill">${idp.skill_name || 'Неизвестный навык'} - Уровень ${idp.target_level}</div>
+                        <div class="task-description">${formatTaskDescription(idp.task_description || '')}</div>
+                        <div class="task-comment-section">
+                            <label class="comment-label">Результат выполнения:</label>
+                            <textarea class="task-comment-input ${isCompleted ? 'disabled' : ''}" 
+                                      id="comment-${idp.id}" 
+                                      placeholder="Опишите, как вы выполнили задачу..."
+                                      ${isCompleted ? 'disabled' : ''}>${idp.completion_comment || ''}</textarea>
+                            <div class="task-actions">
+                                ${!isCompleted ? `
+                                    <button class="btn-secondary" onclick="saveTaskProgress(${idp.id})">Сохранить прогресс</button>
+                                    <button class="btn-primary" onclick="completeTask(${idp.id})">Завершить и закрыть задачу</button>
+                                ` : `
+                                    <button class="btn-secondary" onclick="reopenTask(${idp.id})">Открыть задачу заново</button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            idpList.innerHTML = idpsHTML;
+        }
+
+        function getStatusText(status, hasComment) {
+            if (status === 'completed') {
+                return 'Завершено';
+            } else if (hasComment) {
+                return 'В работе';
+            } else {
+                return 'Не завершена';
+            }
+        }
+
+        // Функция для получения текстового описания грейда
+        function getGradeText(grade) {
+            if (grade >= 4) return 'Senior';
+            if (grade >= 3) return 'Middle';
+            if (grade >= 2) return 'Junior+';
+            if (grade >= 1) return 'Junior';
+            return 'Trainee';
+        }
+
+        // Функция для форматирования описания задачи
+        function formatTaskDescription(text) {
+            if (!text) return '';
+            
+            // Заменяем точки с цифрами на переносы строк
+            let formatted = text.replace(/(\d+)\)/g, '\n$1)');
+            
+            // Заменяем "Пример:" на перенос строки
+            formatted = formatted.replace(/Пример:/g, '\nПример:');
+            
+            // Заменяем "Метрика успеха:" на перенос строки
+            formatted = formatted.replace(/Метрика успеха:/g, '\nМетрика успеха:');
+            
+            // Убираем лишние пробелы и переносы в начале
+            formatted = formatted.trim();
+            
+            return formatted;
+        }
+
+        // Сохранение прогресса задачи (только комментарий)
+        async function saveTaskProgress(taskId) {
+            try {
+                const commentElement = document.getElementById(`comment-${taskId}`);
+                if (!commentElement) {
+                    showError('Элемент комментария не найден');
+                    return;
+                }
+                
+                const comment = commentElement.value.trim();
+                const userId = currentUserData.user.id;
+                
+                // Отправляем запрос на сервер (даже для пустых комментариев)
+                
+                const response = await fetch(`/api/idp-task/${taskId}/comment`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ comment: comment, userId: userId })
+                });
+
+                if (response.ok) {
+                    showSuccess('Прогресс сохранен!');
+                    // Обновляем статус задачи без перезагрузки страницы
+                    updateTaskStatusInUI(taskId, comment);
+                } else {
+                    throw new Error('Ошибка сохранения прогресса');
+                }
+            } catch (error) {
+                showError(`Ошибка: ${error.message}`);
+            }
+        }
+
+        // Обновление статуса задачи в UI без перезагрузки страницы
+        function updateTaskStatusInUI(taskId, comment) {
+            try {
+                const taskContainer = document.querySelector(`[data-task-id="${taskId}"]`);
+                if (!taskContainer) {
+                    console.log('Контейнер задачи не найден');
+                    return;
+                }
+
+                const statusTag = taskContainer.querySelector('.task-status-tag');
+                if (!statusTag) {
+                    console.log('Тег статуса не найден');
+                    return;
+                }
+
+                // Определяем новый статус на основе комментария
+                let newStatusClass, newStatusText;
+                if (comment && comment.trim() !== '') {
+                    newStatusClass = 'status-in_progress';
+                    newStatusText = 'В работе';
+                } else {
+                    newStatusClass = 'status-not-completed';
+                    newStatusText = 'Не завершена';
+                }
+
+                // Обновляем класс и текст статуса
+                statusTag.className = `task-status-tag ${newStatusClass}`;
+                statusTag.textContent = newStatusText;
+
+                console.log(`Статус задачи ${taskId} обновлен на: ${newStatusText}`);
+            } catch (error) {
+                console.error('Ошибка при обновлении статуса в UI:', error);
+            }
+        }
+
+        // Завершение задачи
+        async function completeTask(taskId) {
+            try {
+                const commentElement = document.getElementById(`comment-${taskId}`);
+                if (!commentElement) {
+                    showError('Элемент комментария не найден');
+                    return;
+                }
+                
+                const comment = commentElement.value.trim();
+                const userId = currentUserData.user.id;
+                
+                const response = await fetch(`/api/idp-task/${taskId}/complete`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ comment: comment, userId: userId })
+                });
+
+                if (response.ok) {
+                    showSuccess('Задача завершена!');
+                    // Обновляем статус задачи без перезагрузки страницы
+                    updateTaskStatusToCompleted(taskId);
+                } else {
+                    throw new Error('Ошибка завершения задачи');
+                }
+            } catch (error) {
+                showError(`Ошибка: ${error.message}`);
+            }
+        }
+
+        // Обновление статуса задачи на "Завершено" без перезагрузки страницы
+        function updateTaskStatusToCompleted(taskId) {
+            try {
+                const taskContainer = document.querySelector(`[data-task-id="${taskId}"]`);
+                if (!taskContainer) {
+                    console.log('Контейнер задачи не найден');
+                    return;
+                }
+
+                const statusTag = taskContainer.querySelector('.task-status-tag');
+                if (!statusTag) {
+                    console.log('Тег статуса не найден');
+                    return;
+                }
+
+                // Обновляем статус на "Завершено"
+                statusTag.className = 'task-status-tag status-completed';
+                statusTag.textContent = 'Завершено';
+
+                // Делаем поле комментария неактивным
+                const commentInput = taskContainer.querySelector('.task-comment-input');
+                if (commentInput) {
+                    commentInput.classList.add('disabled');
+                    commentInput.disabled = true;
+                }
+
+                // Обновляем кнопки
+                const taskActions = taskContainer.querySelector('.task-actions');
+                if (taskActions) {
+                    taskActions.innerHTML = `
+                        <button class="btn-secondary" onclick="reopenTask(${taskId})">Открыть задачу заново</button>
+                    `;
+                }
+
+                console.log(`Статус задачи ${taskId} обновлен на: Завершено`);
+            } catch (error) {
+                console.error('Ошибка при обновлении статуса на завершено:', error);
+            }
+        }
+
+        // Повторное открытие задачи
+        async function reopenTask(taskId) {
+            try {
+                const response = await fetch(`/api/idp-task/${taskId}/reopen`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    showSuccess('Задача открыта заново!');
+                    // Обновляем статус задачи без перезагрузки страницы
+                    updateTaskStatusToInProgress(taskId);
+                } else {
+                    throw new Error('Ошибка повторного открытия задачи');
+                }
+            } catch (error) {
+                showError(`Ошибка: ${error.message}`);
+            }
+        }
+
+        // Обновление статуса задачи на "В работе" без перезагрузки страницы
+        function updateTaskStatusToInProgress(taskId) {
+            try {
+                const taskContainer = document.querySelector(`[data-task-id="${taskId}"]`);
+                if (!taskContainer) {
+                    console.log('Контейнер задачи не найден');
+                    return;
+                }
+
+                const statusTag = taskContainer.querySelector('.task-status-tag');
+                if (!statusTag) {
+                    console.log('Тег статуса не найден');
+                    return;
+                }
+
+                // Проверяем, есть ли комментарий
+                const commentInput = taskContainer.querySelector('.task-comment-input');
+                const hasComment = commentInput && commentInput.value.trim() !== '';
+
+                // Определяем статус на основе наличия комментария
+                let newStatusClass, newStatusText;
+                if (hasComment) {
+                    newStatusClass = 'status-in_progress';
+                    newStatusText = 'В работе';
+                } else {
+                    newStatusClass = 'status-not-completed';
+                    newStatusText = 'Не завершена';
+                }
+
+                // Обновляем статус
+                statusTag.className = `task-status-tag ${newStatusClass}`;
+                statusTag.textContent = newStatusText;
+
+                // Делаем поле комментария активным
+                if (commentInput) {
+                    commentInput.classList.remove('disabled');
+                    commentInput.disabled = false;
+                }
+
+                // Обновляем кнопки
+                const taskActions = taskContainer.querySelector('.task-actions');
+                if (taskActions) {
+                    taskActions.innerHTML = `
+                        <button class="btn-secondary" onclick="saveTaskProgress(${taskId})">Сохранить прогресс</button>
+                        <button class="btn-primary" onclick="completeTask(${taskId})">Завершить и закрыть задачу</button>
+                    `;
+                }
+
+                console.log(`Статус задачи ${taskId} обновлен на: ${newStatusText}`);
+            } catch (error) {
+                console.error('Ошибка при обновлении статуса на в работе:', error);
+            }
+        }
+
+        // Сохранение комментария к задаче (новая функция с кнопкой)
+        async function saveTaskComment(taskId) {
+            try {
+                const commentElement = document.getElementById(`comment-${taskId}`);
+                const comment = commentElement.value.trim();
+                const userId = currentUserData.user.id;
+                
+                console.log('=== СОХРАНЕНИЕ КОММЕНТАРИЯ ===');
+                console.log('taskId:', taskId);
+                console.log('userId:', userId);
+                console.log('comment:', comment);
+                
+                if (!comment) {
+                    showError('Введите комментарий перед сохранением');
+                    return;
+                }
+                
+                const response = await fetch(`/api/idp-task/${taskId}/comment`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ comment: comment, userId: userId })
+                });
+
+                if (response.ok) {
+                    showSuccess('Комментарий сохранен!');
+                } else {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Ошибка сохранения комментария');
+                }
+            } catch (error) {
+                console.error('Ошибка при сохранении комментария:', error);
+                showError('Ошибка при сохранении комментария: ' + error.message);
+            }
+        }
+
+        // Обновление комментария к задаче (старая функция для совместимости)
+        async function updateTaskComment(taskId, comment) {
+            try {
+                const userId = currentUserData.user.id;
+                const response = await fetch(`/api/idp-task/${taskId}/comment`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ comment: comment, userId: userId })
+                });
+
+                if (response.ok) {
+                    showSuccess('Комментарий сохранен!');
+                } else {
+                    throw new Error('Ошибка сохранения комментария');
+                }
+            } catch (error) {
+                showError(`Ошибка: ${error.message}`);
+            }
+        }
+
+        // Обновление статуса задачи
+        async function updateTaskStatus(taskId, status) {
+            try {
+                const response = await fetch('/api/update-task-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ taskId, status })
+                });
+
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Ошибка сервера');
+
+                showSuccess('Статус задачи обновлен!');
+                await loadUserData(); // Перезагружаем данные
+            } catch (error) {
+                showError(`Ошибка обновления: ${error.message}`);
+            }
+        }
+
+        // Показать модальное окно для завершения задачи
+        function showCompleteModal(taskId) {
+            const modal = document.getElementById('completeModal');
+            if (!modal) {
+                createCompleteModal();
+            }
+            
+            const modalInstance = document.getElementById('completeModal');
+            modalInstance.style.display = 'block';
+            
+            // Сохраняем ID задачи для использования в функции завершения
+            window.currentTaskId = taskId;
+        }
+
+        // Создать модальное окно для завершения задачи
+        function createCompleteModal() {
+            const modalHTML = `
+                <div id="completeModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2>Завершить задачу</h2>
+                            <span class="close" onclick="closeCompleteModal()">&times;</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="completionComment">Опишите, как вы выполнили задачу:</label>
+                            <textarea id="completionComment" class="form-group textarea" rows="4" placeholder="Расскажите о том, что было сделано, какие результаты достигнуты..."></textarea>
+                        </div>
+                        <div style="text-align: right; margin-top: 20px;">
+                            <button class="btn btn-secondary" onclick="closeCompleteModal()">Отмена</button>
+                            <button class="btn btn-success" onclick="completeTask()">Завершить задачу</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        // Закрыть модальное окно завершения
+        function closeCompleteModal() {
+            const modal = document.getElementById('completeModal');
+            modal.style.display = 'none';
+            document.getElementById('completionComment').value = '';
+        }
+
+
+        // Показать детали задачи
+        function showTaskDetails(taskId) {
+            const task = currentUserData.idpTasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const modal = document.getElementById('taskDetailsModal');
+            if (!modal) {
+                createTaskDetailsModal();
+            }
+            
+            const modalInstance = document.getElementById('taskDetailsModal');
+            document.getElementById('taskDetailsContent').innerHTML = `
+                <h3>${task.task_title}</h3>
+                <p><strong>Навык:</strong> ${task.skill_name} - Уровень ${task.target_level}</p>
+                <p><strong>Описание:</strong></p>
+                <div style="background: var(--color-bg); padding: 15px; border-radius: 5px; margin: 10px 0;">
+                    ${task.task_description}
+                </div>
+                <p><strong>Статус:</strong> ${getStatusText(task.status)}</p>
+                ${task.completion_comment ? `
+                    <p><strong>Комментарий о выполнении:</strong></p>
+                    <div style="background: #e8f5e8; padding: 15px; border-radius: 5px; margin: 10px 0;">
+                        ${task.completion_comment}
+                    </div>
+                    <p><strong>Дата завершения:</strong> ${new Date(task.completed_at).toLocaleString()}</p>
+                ` : ''}
+            `;
+            
+            modalInstance.style.display = 'block';
+        }
+
+        // Создать модальное окно для деталей задачи
+        function createTaskDetailsModal() {
+            const modalHTML = `
+                <div id="taskDetailsModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2>Детали задачи</h2>
+                            <span class="close" onclick="closeTaskDetailsModal()">&times;</span>
+                        </div>
+                        <div id="taskDetailsContent"></div>
+                        <div style="text-align: right; margin-top: 20px;">
+                            <button class="btn btn-secondary" onclick="closeTaskDetailsModal()">Закрыть</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        // Закрыть модальное окно деталей
+        function closeTaskDetailsModal() {
+            const modal = document.getElementById('taskDetailsModal');
+            modal.style.display = 'none';
+        }
+
+        // Показать уведомление
+        function showSuccess(message) {
+            showNotification(message, 'success');
+        }
+
+        function showError(message) {
+            showNotification(message, 'error');
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: 500;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            if (type === 'success') {
+                notification.style.backgroundColor = '#10b981';
+            } else {
+                notification.style.backgroundColor = '#ef4444';
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserData();
+            
+            // Добавляем обработчики для кнопок навигации диаграммы
+            document.getElementById('chart-prev-btn').addEventListener('click', prevChart);
+            document.getElementById('chart-next-btn').addEventListener('click', nextChart);
+        });
+    </script>
+</body>
+</html>

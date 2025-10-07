@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale-1.0">
+    <title>Ассессмент-опросник</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="header-wrapper">
+        <h1 id="user-name-display" class="user-header"></h1>
+        <div id="progress-bar">
+            <div id="progress-bar-fill"></div>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <div id="loading-screen">
+            <div class="question-card">
+                <h1>Ассессмент по навыкам</h1>
+                <p>Загрузка вопросов...</p>
+            </div>
+        </div>
+
+        <div id="question-screen" class="hidden">
+            <div class="cards-container">
+                <div class="question-card" id="question-card">
+                    <p id="skill-counter"></p>
+                    <h2 id="skill-title"></h2>
+                    <p id="question-text"></p>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button id="btn-no">Нет</button>
+                <button id="btn-yes">Да</button>
+            </div>
+        </div>
+
+        <div id="review-and-feedback-screen" class="hidden">
+            <div class="question-card">
+                <div id="review-screen">
+                    <h1>Проверьте ваши ответы</h1>
+                    <p>Вы можете изменить любой ответ перед отправкой.</p>
+                    <div id="review-container"></div>
+                </div>
+
+                <div id="feedback-screen">
+                    <h2>Обратная связь</h2>
+                    <div class="feedback-item">
+                        <label for="hindranceText">Что вам мешает или может помешать развиваться?</label>
+                        <textarea id="hindranceText" name="hindranceText" rows="4"></textarea>
+                    </div>
+                    <div class="feedback-item">
+                        <label for="growthPlanText">В каком направлении вы бы хотели развиваться в ближайший год?</label>
+                        <textarea id="growthPlanText" name="growthPlanText" rows="4"></textarea>
+                    </div>
+                </div>
+                
+                <button type="button" id="finalSubmitBtn" class="submit-btn">Отправить ассессмент</button>
+            </div>
+        </div>
+
+        <div id="success-screen" class="hidden">
+            <div class="question-card">
+                <h1>Спасибо!</h1>
+                <p>Ваши ответы успешно отправлены.</p>
+                <div class="next-steps">
+                    <h2>Что дальше?</h2>
+                    <p>Ваш лид свяжется с вами для обсуждения результатов ассессмента и построения индивидуального плана развития (ИПР).</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const questionScreen = document.getElementById('question-screen');
+            const reviewAndFeedbackScreen = document.getElementById('review-and-feedback-screen');
+            const successScreen = document.getElementById('success-screen');
+            const questionCard = document.getElementById('question-card');
+            const nextCard = document.getElementById('next-card');
+            const progressBarFill = document.getElementById('progress-bar-fill');
+            const skillCounter = document.getElementById('skill-counter');
+            const skillTitle = document.getElementById('skill-title');
+            const userNameDisplay = document.getElementById('user-name-display');
+            const questionText = document.getElementById('question-text');
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+            const finalSubmitBtn = document.getElementById('finalSubmitBtn');
+            const reviewContainer = document.getElementById('review-container');
+
+            let allSkills = [];
+            let answers = {};
+            let currentSkillIndex = 0;
+            let currentLevel = 4;
+            let userId = '1'; // Значение по умолчанию, если не передан ID
+            let userUuid = null; // UUID пользователя для публичных ссылок
+            let isAnimating = false; // Флаг для предотвращения множественных анимаций
+
+            // --- Инициализация ---
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const idFromUrl = urlParams.get('userId');
+                const uuidFromUrl = urlParams.get('userUuid');
+                
+                if(uuidFromUrl) {
+                    // Если передан UUID, получаем внутренний ID
+                    userUuid = uuidFromUrl;
+                    await loadUserIdFromUuid();
+                } else if(idFromUrl) {
+                    userId = idFromUrl;
+                }
+
+                // Загружаем имя пользователя сразу
+                await loadUserName();
+
+                const response = await fetch('/api/questions');
+                const data = await response.json();
+                allSkills = data.skills.filter(skill => skill.questions && skill.questions.length > 0);
+                allSkills.forEach(skill => skill.questions.sort((a,b) => b.level - a.level)); // Сортируем от высшего к низшему
+                
+                loadingScreen.classList.add('hidden');
+                questionScreen.classList.remove('hidden');
+                
+                showNextQuestion();
+            } catch (error) {
+                loadingScreen.innerHTML = '<h1>Ошибка</h1><p>Не удалось загрузить вопросы. Пожалуйста, попробуйте позже.</p>';
+                console.error('Ошибка загрузки:', error);
+            }
+
+            // --- ФУНКЦИИ АНИМАЦИИ ---
+            function animateCardOut(direction, callback) {
+                if (isAnimating) return;
+                isAnimating = true;
+                
+                // Убираем все предыдущие классы анимации
+                questionCard.classList.remove('slide-left', 'slide-right', 'slide-in');
+                
+                // Добавляем класс для анимации выхода
+                if (direction === 'yes') {
+                    questionCard.classList.add('slide-right');
+                } else if (direction === 'no') {
+                    questionCard.classList.add('slide-left');
+                }
+                
+                // Ждем завершения анимации и вызываем callback
+                setTimeout(() => {
+                    if (callback) callback();
+                }, 150);
+            }
+
+            function animateCardIn() {
+                // Убираем классы анимации выхода
+                questionCard.classList.remove('slide-left', 'slide-right');
+                
+                // Простая анимация входа
+                questionCard.classList.add('slide-in');
+                
+                // Убираем флаг анимации после завершения
+                setTimeout(() => {
+                    questionCard.classList.remove('slide-in');
+                    isAnimating = false;
+                }, 200);
+            }
+
+            // --- Загрузка ID пользователя по UUID ---
+            async function loadUserIdFromUuid() {
+                try {
+                    const response = await fetch(`/api/user-uuid/${userUuid}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        userId = data.user.ID;
+                    } else {
+                        throw new Error('Пользователь не найден');
+                    }
+                } catch (error) {
+                    console.error('Ошибка загрузки пользователя по UUID:', error);
+                    throw error;
+                }
+            }
+
+            // --- Загрузка имени пользователя ---
+            async function loadUserName() {
+                try {
+                    const response = await fetch(`/api/user-name/${userId}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        userNameDisplay.textContent = data.name;
+                    } else {
+                        userNameDisplay.textContent = 'Пользователь не найден';
+                    }
+                } catch (error) {
+                    console.error('Ошибка загрузки имени пользователя:', error);
+                    userNameDisplay.textContent = 'Ошибка загрузки данных';
+                }
+            }
+
+            // --- Логика опросника ---
+            function showNextQuestion() {
+                // Первый вопрос без анимации
+                if (currentSkillIndex >= allSkills.length) {
+                    // Проверяем, нужно ли показать финальные вопросы
+                    if (!answers.finalQuestionsShown) {
+                        showFinalQuestions();
+                        return;
+                    }
+                    showReviewScreen();
+                    return;
+                }
+
+                const skill = allSkills[currentSkillIndex];
+                const question = skill.questions.find(q => q.level === currentLevel);
+
+                if (question) {
+                    updateUI(skill, question);
+                } else {
+                    // Если для уровня 4 нет вопроса, пробуем следующий
+                    currentLevel--;
+                    if(currentLevel < 1) moveToNextSkill();
+                    showNextQuestion();
+                }
+            }
+
+            function updateUI(skill, question) {
+                const progress = (currentSkillIndex / allSkills.length) * 100;
+                progressBarFill.style.width = `${progress}%`;
+                skillCounter.textContent = `${currentSkillIndex + 1} из ${allSkills.length}`;
+                skillTitle.textContent = skill.name;
+                questionText.textContent = question.text;
+                
+                // Убираем класс финальных вопросов
+                questionCard.classList.remove('final-question-card');
+                
+                // Очищаем контейнер ввода финальных вопросов, если он есть
+                const inputContainers = questionCard.querySelectorAll('.final-question-container');
+                inputContainers.forEach(container => container.remove());
+                
+                // Восстанавливаем обычные кнопки для навыков
+                restoreNormalButtons();
+            }
+
+
+            function showFinalQuestions() {
+                // Обновляем UI для финальных вопросов
+                progressBarFill.style.width = '100%';
+                skillCounter.textContent = 'Финальные вопросы';
+                skillTitle.textContent = ''; // Убираем подзаголовок
+                
+                // Добавляем класс для финальных вопросов
+                questionCard.classList.add('final-question-card');
+                
+                // Показываем первый финальный вопрос
+                if (!answers.finalQuestion1Answered) {
+                    questionText.textContent = 'Что вам мешает или может помешать развиваться?';
+                    answers.currentFinalQuestion = 1;
+                    showFinalQuestionInput();
+                } else if (!answers.finalQuestion2Answered) {
+                    questionText.textContent = 'В каком направлении вы бы хотели развиваться в ближайший год?';
+                    answers.currentFinalQuestion = 2;
+                    showFinalQuestionInput();
+                }
+            }
+
+            function showFinalQuestionInput() {
+                const navButtons = document.querySelector('.nav-buttons');
+                const questionCard = document.getElementById('question-card');
+                
+                // Очищаем кнопки навигации
+                navButtons.innerHTML = '';
+                
+                // Очищаем предыдущие контейнеры ввода
+                const existingContainers = questionCard.querySelectorAll('.final-question-container');
+                existingContainers.forEach(container => container.remove());
+                
+                // Создаем контейнер для текстового поля внутри карточки
+                const inputContainer = document.createElement('div');
+                inputContainer.className = 'final-question-container';
+                inputContainer.style.position = 'absolute';
+                inputContainer.style.bottom = '30px';
+                inputContainer.style.left = '50%';
+                inputContainer.style.transform = 'translateX(-50%)';
+                inputContainer.style.width = '80%';
+                inputContainer.style.display = 'flex';
+                inputContainer.style.flexDirection = 'column';
+                inputContainer.style.alignItems = 'center';
+                
+                // Создаем текстовое поле
+                const textArea = document.createElement('textarea');
+                textArea.id = 'finalQuestionTextArea';
+                textArea.placeholder = 'Введите ваш ответ...';
+                textArea.rows = 4;
+                textArea.style.width = '100%';
+                textArea.style.maxWidth = '600px';
+                textArea.style.padding = '15px';
+                textArea.style.border = '1px solid #ddd';
+                textArea.style.borderRadius = '8px';
+                textArea.style.fontFamily = 'inherit';
+                textArea.style.fontSize = '1rem';
+                textArea.style.boxSizing = 'border-box';
+                textArea.style.resize = 'vertical';
+                textArea.style.height = '120px'; // Фиксированная высота
+                textArea.style.minHeight = '120px';
+                textArea.style.maxHeight = '120px';
+                
+                // Добавляем текстовое поле в контейнер
+                inputContainer.appendChild(textArea);
+                
+                // Добавляем контейнер в карточку
+                questionCard.appendChild(inputContainer);
+                
+                // Создаем кнопку в nav-buttons (как обычные кнопки Да/Нет)
+                const continueButton = document.createElement('button');
+                continueButton.textContent = answers.currentFinalQuestion === 1 ? 'Далее' : 'Завершить';
+                continueButton.style.padding = '18px 60px';
+                continueButton.style.fontSize = '1.3rem';
+                continueButton.style.fontWeight = 'bold';
+                continueButton.style.borderRadius = '8px';
+                continueButton.style.cursor = 'pointer';
+                continueButton.style.border = '1px solid #1877f2';
+                continueButton.style.backgroundColor = '#1877f2';
+                continueButton.style.color = 'white';
+                continueButton.style.minWidth = '170px';
+                
+                // Добавляем кнопку в nav-buttons
+                navButtons.appendChild(continueButton);
+                
+                // Обработчик для кнопки
+                continueButton.addEventListener('click', () => {
+                    if (answers.currentFinalQuestion === 1) {
+                        answers.hindranceText = textArea.value;
+                        answers.finalQuestion1Answered = true;
+                        showFinalQuestions();
+                    } else if (answers.currentFinalQuestion === 2) {
+                        answers.growthPlanText = textArea.value;
+                        answers.finalQuestion2Answered = true;
+                        answers.finalQuestionsShown = true;
+                        showReviewScreen();
+                    }
+                });
+            }
+
+            function recordAnswer(isYes) {
+                if (isAnimating) return; // Предотвращаем множественные клики
+                
+                const skill = allSkills[currentSkillIndex];
+                const direction = isYes ? 'yes' : 'no';
+                
+                // Анимация выхода карточки
+                animateCardOut(direction, () => {
+                    // Записываем ответ для текущего уровня
+                    answers[`q_${skill.id}_${currentLevel}`] = isYes ? 'yes' : 'no';
+
+                    if (isYes) {
+                        // Если ответ "Да", все уровни ниже тоже "Да"
+                        for (let i = currentLevel - 1; i >= 1; i--) {
+                            answers[`q_${skill.id}_${i}`] = 'yes';
+                        }
+                        moveToNextSkill();
+                    } else {
+                        currentLevel--;
+                        if (currentLevel < 1) {
+                            moveToNextSkill();
+                        }
+                    }
+                    
+                    // Обновляем UI и анимируем вход новой карточки
+                    updateUIForNextQuestion();
+                    animateCardIn();
+                });
+            }
+
+            function updateUIForNextQuestion() {
+                if (currentSkillIndex >= allSkills.length) {
+                    // Проверяем, нужно ли показать финальные вопросы
+                    if (!answers.finalQuestionsShown) {
+                        showFinalQuestions();
+                        return;
+                    }
+                    showReviewScreen();
+                    return;
+                }
+
+                const skill = allSkills[currentSkillIndex];
+                const question = skill.questions.find(q => q.level === currentLevel);
+
+                if (question) {
+                    updateUI(skill, question);
+                } else {
+                    // Если для уровня 4 нет вопроса, пробуем следующий
+                    currentLevel--;
+                    if(currentLevel < 1) moveToNextSkill();
+                    updateUIForNextQuestion();
+                }
+            }
+
+            function moveToNextSkill() {
+                currentSkillIndex++;
+                currentLevel = 4;
+            }
+
+            function restoreNormalButtons() {
+                const navButtons = document.querySelector('.nav-buttons');
+                navButtons.innerHTML = `
+                    <button id="btn-yes">Да</button>
+                    <button id="btn-no">Нет</button>
+                `;
+                
+                // Восстанавливаем обработчики событий
+                document.getElementById('btn-yes').addEventListener('click', () => recordAnswer(true));
+                document.getElementById('btn-no').addEventListener('click', () => recordAnswer(false));
+            }
+
+            // --- Логика экрана проверки ---
+            function showReviewScreen() {
+                questionScreen.classList.add('hidden');
+                reviewAndFeedbackScreen.classList.remove('hidden');
+                
+                let reviewHtml = '';
+                allSkills.forEach(skill => {
+                    // Собираем вопросы для отображения
+                    const questionsToShow = [];
+                    
+                    // Находим самый высокий уровень с ответом "Да"
+                    let highestYesLevel = 0;
+                    for(let i=4; i>=1; i--) {
+                        const answerId = `q_${skill.id}_${i}`;
+                        if(answers[answerId] === 'yes') {
+                            highestYesLevel = i;
+                            break;
+                        }
+                    }
+                    
+                    // Показываем все вопросы с ответами, НО скрываем уровни ниже highestYesLevel
+                    for(let i=4; i>=1; i--) {
+                        const answerId = `q_${skill.id}_${i}`;
+                        const question = skill.questions.find(q => q.level === i);
+                        
+                        if(!question) continue;
+                        
+                        // Проверяем, есть ли ответ на этот уровень
+                        if(answers[answerId]) {
+                            // Если есть ответ "Да" на более высоком уровне, скрываем этот уровень
+                            let shouldShow = true;
+                            if(highestYesLevel > 0 && i < highestYesLevel) {
+                                shouldShow = false;
+                            }
+                            
+                            if(shouldShow) {
+                                questionsToShow.push({...question, answerId});
+                            }
+                        }
+                    }
+
+                    // Показываем группу навыка только если есть вопросы для отображения
+                    if(questionsToShow.length > 0) {
+                        reviewHtml += `<div class="skill-group"><div class="skill-title">${skill.name}</div>`;
+                        
+                        // Сортируем вопросы от высшего к низшему для отображения
+                        questionsToShow.sort((a,b) => b.level - a.level).forEach(q => {
+                            const currentAnswer = answers[q.answerId];
+                            const isYesSelected = currentAnswer === 'yes' ? 'selected' : '';
+                            const isNoSelected = currentAnswer === 'no' ? 'selected' : '';
+
+                            reviewHtml += `
+                                <div class="question">
+                                    <p>${q.text}</p>
+                                    <div class="answers">
+                                        <button class="answer-btn ${isYesSelected}" data-answer-id="${q.answerId}" data-value="yes">Да</button>
+                                        <button class="answer-btn ${isNoSelected}" data-answer-id="${q.answerId}" data-value="no">Нет</button>
+                                    </div>
+                                </div>`;
+                        });
+                        reviewHtml += `</div>`;
+                    }
+                });
+
+
+                reviewContainer.innerHTML = reviewHtml;
+
+                // Добавляем обработчики на кнопки ответов
+                reviewContainer.querySelectorAll('.answer-btn').forEach(btn => {
+                    btn.addEventListener('click', (event) => {
+                        const answerId = event.target.dataset.answerId;
+                        const value = event.target.dataset.value;
+                        
+                        // Убираем выделение с других кнопок для этого вопроса
+                        const questionDiv = event.target.closest('.question');
+                        questionDiv.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('selected'));
+                        
+                        // Выделяем нажатую кнопку
+                        event.target.classList.add('selected');
+                        
+                        // Сохраняем ответ
+                        answers[answerId] = value;
+                        
+                        const skillId = answerId.split('_')[1];
+                        const level = parseInt(answerId.split('_')[2]);
+                        
+                        if (value === 'yes') {
+                            // Если ответ "Да", заполняем все уровни ниже "Да"
+                            for (let i = level - 1; i >= 1; i--) {
+                                answers[`q_${skillId}_${i}`] = 'yes';
+                            }
+                            // НЕ очищаем уровни выше - они остаются доступными для редактирования
+                        }
+                        
+                        if (value === 'no') {
+                            // Если ответ "Нет", НЕ очищаем уровни выше
+                            // Уровни выше должны оставаться доступными для редактирования
+                        }
+                        
+                        // Перерисовываем страницу для обновления отображения
+                        setTimeout(() => {
+                            showReviewScreen();
+                        }, 100);
+                    });
+                });
+
+                // Заполняем текстовые поля финальными ответами (для обратной совместимости)
+                const hindranceTextArea = document.getElementById('hindranceText');
+                const growthPlanTextArea = document.getElementById('growthPlanText');
+                
+                if (hindranceTextArea && answers.hindranceText) {
+                    hindranceTextArea.value = answers.hindranceText;
+                }
+                if (growthPlanTextArea && answers.growthPlanText) {
+                    growthPlanTextArea.value = answers.growthPlanText;
+                }
+            }
+
+            // --- Отправка данных ---
+            async function submitData() {
+                finalSubmitBtn.disabled = true;
+                finalSubmitBtn.textContent = 'Отправка...';
+
+                // Собираем все данные для отправки
+                const dataToSend = {
+                    ...answers,
+                    userId: userId,
+                    hindranceText: document.getElementById('hindranceText').value,
+                    growthPlanText: document.getElementById('growthPlanText').value
+                };
+
+                try {
+                    const response = await fetch('/submit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(dataToSend)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Ошибка сервера при отправке.');
+                    }
+                    
+                    reviewAndFeedbackScreen.classList.add('hidden');
+                    successScreen.classList.remove('hidden');
+
+                } catch (error) {
+                    console.error('Ошибка отправки:', error);
+                    alert('Произошла ошибка при отправке. Пожалуйста, попробуйте снова.');
+                    finalSubmitBtn.disabled = false;
+                    finalSubmitBtn.textContent = 'Отправить ассессмент';
+                }
+            }
+
+            // --- Назначение обработчиков событий ---
+            btnYes.addEventListener('click', () => recordAnswer(true));
+            btnNo.addEventListener('click', () => recordAnswer(false));
+            finalSubmitBtn.addEventListener('click', submitData);
+        });
+    </script>
+</body>
+</html>
