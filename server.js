@@ -11,7 +11,7 @@ const app = express();
 const port = 3000;
 
 // Конфигурация пароля для админки
-const ADMIN_PASSWORD = 'admin2024'; // В продакшене лучше использовать переменные окружения
+const ADMIN_PASSWORD = 'ZWOn5_J3T9'; // В продакшене лучше использовать переменные окружения
 
 const PATHS = {
     QUESTIONS: 'Вопросы.xlsx',
